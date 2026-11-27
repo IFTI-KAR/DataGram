@@ -174,6 +174,7 @@ export function RightRail({ onSelectDomain }: RightRailProps) {
               'dryad',
               'datagov',
               'openalex',
+              'kaggle',
             ] as const
           ).map((src) => (
             <Link

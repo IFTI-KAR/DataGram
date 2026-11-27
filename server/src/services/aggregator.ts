@@ -20,7 +20,12 @@ import {
   fetchHuggingFaceDetail,
   fetchHuggingFacePreview,
 } from '../sources/huggingface.js';
-import { fetchKaggleDatasets, isKaggleConfigured } from '../sources/kaggle.js';
+import {
+  fetchKaggleDatasets,
+  fetchKaggleDetail,
+  fetchKagglePreview,
+  isKaggleConfigured,
+} from '../sources/kaggle.js';
 import { fetchOpenAlexDatasets, fetchOpenAlexDetail } from '../sources/openalex.js';
 import { fetchOpenMlDatasets, fetchOpenMlDetail, fetchOpenMlPreview } from '../sources/openml.js';
 import { fetchZenodoDatasets, fetchZenodoDetail, fetchZenodoPreview } from '../sources/zenodo.js';
@@ -377,6 +382,9 @@ export async function getDatasetById(id: string): Promise<Dataset> {
       case 'openalex':
         return fetchOpenAlexDetail(decoded.sourceId);
       case 'kaggle': {
+        if (isKaggleConfigured()) {
+          return fetchKaggleDetail(decoded.sourceId);
+        }
         const cached = getCached<Dataset>(`dataset:summary:${id}`);
         if (cached) return cached;
         throw new Error('Kaggle dataset details require active feed cache or API credentials');
@@ -412,8 +420,9 @@ export async function getDatasetPreview(
         return fetchDryadPreview(decoded.sourceId);
       case 'datagov':
         return fetchDataGovPreview(decoded.sourceId);
-      case 'openalex':
-      case 'kaggle': {
+      case 'kaggle':
+        return fetchKagglePreview(decoded.sourceId);
+      case 'openalex': {
         const detail = await getDatasetById(id);
         return {
           datasetId: id,

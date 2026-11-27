@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { DOMAINS, isDomainSlug } from '../domains.js';
 import { getDatasetById, getDatasetPreview, getUnifiedFeed } from '../services/aggregator.js';
 import { streamDatasetDiscovery } from '../services/discover.js';
+import { isKaggleConfigured } from '../sources/kaggle.js';
 import {
   generateDatasetBreakdown,
   generateDatasetComparison,
@@ -117,7 +118,8 @@ export function createApiRouter(): Router {
       service: 'datagram-api',
       timestamp: new Date().toISOString(),
       ai: getAiProviderSummary(),
-      kaggleEnabled: Boolean(process.env.KAGGLE_USERNAME && process.env.KAGGLE_KEY),
+      hfAuthenticated: Boolean(process.env.HF_TOKEN?.trim()),
+      kaggleEnabled: isKaggleConfigured(),
     });
   });
 

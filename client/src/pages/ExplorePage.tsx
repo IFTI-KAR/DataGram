@@ -19,6 +19,7 @@ const EXPLORE_SOURCES: DatasetSource[] = [
   'dryad',
   'datagov',
   'openalex',
+  'kaggle',
 ];
 
 export function ExplorePage() {

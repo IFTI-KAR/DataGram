@@ -114,6 +114,7 @@ export function buildSitemapXml(datasets: Dataset[], siteUrl: string): string {
     'dryad',
     'datagov',
     'openalex',
+    'kaggle',
   ];
   const sourceUrls = sources.map((s) => ({
     loc: `${base}/source/${s}`,
