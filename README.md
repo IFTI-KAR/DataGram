@@ -2,7 +2,7 @@
 
 **An Instagram-style, mobile-first web app and AI Dataset Toolkit for discovering, previewing, comparing, loading, and citing real public datasets — with zero hardcoded or mock data.**
 
-**Live App:** [https://datagram-steel.vercel.app](https://datagram-steel.vercel.app)
+**Live App:** [https://datasetgram.vercel.app](https://datasetgram.vercel.app)
 
 ---
 
