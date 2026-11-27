@@ -59,17 +59,18 @@ All datasets are fetched live behind `/api/feed`, normalized into a unified sche
 - **Sorting**: `Top` (relevance), `Most Downloaded`, `Most Cited / Liked`, `Latest`.
 - **Filters**: Repository, Domain, Modality (`Text`, `Image`, `Video`, `Audio`, `Tabular`, `Multimodal`, `Graph`), Task (`Classification`, `QA`, `Generation`, `Detection`, `Translation`, `Forecasting`, etc.), License (`Commercial-friendly`, `MIT`, `Apache-2.0`, `CC-BY`, `CC0`), Size bracket (`<10MB`, `10MB–1GB`, `1GB–100GB`, `100GB+`), Row range, Language, Has Live Preview, and Year range.
 
-### AI Dataset Toolkit (Cards, `/dataset/:id` & `/compare`)
+### AI Dataset Toolkit (Cards, `/assistant`, `/dataset/:id` & `/compare`)
 
 Backed by a configurable multi-provider LLM router (rotating `GROQ_API_KEY_1..N` / `GROQ_API_KEYS` pool, OpenAI-compatible `LLM_API_KEY`, and `GEMINI_API_KEY` fallback, with graceful metadata fallback when unconfigured):
 
-1. **Live Data Preview & Schema Explorer (`Preview` tab)**: Real sample rows, column types, null counts, split selectors (`train / val / test`), cell value inspector, and downloadable file manifests.
-2. **1-Tap AI Dataset Breakdown (`POST /api/simplify`)**: ELI5 / Practitioner / Researcher synthesis covering Overview, **Schema & Splits**, **Best Use Cases**, **License & Commercial Safety**, and **Biases & Limitations** with Copy and browser TTS **Listen** playback.
-3. **1-Tap Code Loader (`Load in Code`)**: Copy-ready snippets tailored to each dataset's exact ID, format, and URL for **Hugging Face `datasets`**, **Pandas**, **Polars**, **PyTorch `DataLoader`**, **DuckDB SQL**, and **`curl` / CLI**.
-4. **Ask This Dataset (`POST /api/chat`, streaming SSE)**: Multi-turn AI chat grounded in the dataset's README, schema, splits, and sample rows with rendered GFM Markdown tables, copyable code blocks, and starter prompts.
-5. **Dataset Comparison & Benchmark Builder (`/compare`, `POST /api/compare`)**: Compare 2–15 datasets selected from inline live search or Saved folders with an optional use-case focus prompt, generating a structured comparison matrix, recommendation summary, and gaps — exportable to **Word (`.docx`)**, **Markdown (`.md`)**, **LaTeX (`.tex`)**, **CSV (`.csv`)**, and bulk citations.
-6. **9-Format Dataset Citations**: Single and bulk export in **APA 7th, IEEE, MLA 9th, Chicago, Harvard, Vancouver, BibTeX (`@dataset` / `@misc`), RIS, and CSL-JSON**, plus 1-click in-text citations.
-7. **Library, Folders, Notes & Digests (`/saved`, `/profile`)**: Save datasets into custom folders, attach notes and custom tags, track explored datasets, and generate downloadable Daily/Weekly Markdown digests.
+1. **AI Dataset Finder Chatbot (`/assistant` + global floating `AI Finder` drawer, `POST /api/discover`)**: Conversational multi-turn dataset discovery copilot that converts natural-language goals into targeted multi-query searches across all 9 live repositories, streams grounded Markdown comparisons via SSE, and renders clickable live dataset cards with 1-tap Preview, Code, Cite, Save, and batch Compare actions.
+2. **Live Data Preview & Schema Explorer (`Preview` tab)**: Real sample rows, column types, null counts, split selectors (`train / val / test`), cell value inspector, and downloadable file manifests.
+3. **1-Tap AI Dataset Breakdown (`POST /api/simplify`)**: ELI5 / Practitioner / Researcher synthesis covering Overview, **Schema & Splits**, **Best Use Cases**, **License & Commercial Safety**, and **Biases & Limitations** with Copy and browser TTS **Listen** playback.
+4. **1-Tap Code Loader (`Load in Code`)**: Copy-ready snippets tailored to each dataset's exact ID, format, and URL for **Hugging Face `datasets`**, **Pandas**, **Polars**, **PyTorch `DataLoader`**, **DuckDB SQL**, and **`curl` / CLI**.
+5. **Ask This Dataset (`POST /api/chat`, streaming SSE)**: Multi-turn AI chat grounded in the dataset's README, schema, splits, and sample rows with rendered GFM Markdown tables, copyable code blocks, and starter prompts.
+6. **Dataset Comparison & Benchmark Builder (`/compare`, `POST /api/compare`)**: Compare 2–15 datasets selected from inline live search or Saved folders with an optional use-case focus prompt, generating a structured comparison matrix, recommendation summary, and gaps — exportable to **Word (`.docx`)**, **Markdown (`.md`)**, **LaTeX (`.tex`)**, **CSV (`.csv`)**, and bulk citations.
+7. **9-Format Dataset Citations**: Single and bulk export in **APA 7th, IEEE, MLA 9th, Chicago, Harvard, Vancouver, BibTeX (`@dataset` / `@misc`), RIS, and CSL-JSON**, plus 1-click in-text citations.
+8. **Library, Folders, Notes & Digests (`/saved`, `/profile`)**: Save datasets into custom folders, attach notes and custom tags, track explored datasets, and generate downloadable Daily/Weekly Markdown digests.
 
 ### SEO & Machine Discovery (Google Dataset Search Ready)
 

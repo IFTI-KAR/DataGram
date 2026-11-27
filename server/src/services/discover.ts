@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import type { Dataset, DatasetModality, DatasetSource } from '../types.js';
 import { dedupeDatasets } from '../utils/normalize.js';
-import { filterAndRankByRelevance, parseSearchQuery } from '../utils/searchRelevance.js';
+import { parseSearchQuery, scoreDatasetRelevance } from '../utils/searchRelevance.js';
 import { getUnifiedFeed } from './aggregator.js';
 import { type ChatMessage, generateTextWithFallback, streamChatWithFallback } from './llm.js';
 
@@ -176,6 +176,40 @@ Rules:
   }
 }
 
+export function rankDiscoveryCandidates(
+  candidates: Dataset[],
+  queries: string[],
+  question: string,
+  commercialOnly?: boolean
+): Dataset[] {
+  if (candidates.length <= 1) return candidates;
+  const parsedQueries = Array.from(new Set([...queries, question]))
+    .map((q) => parseSearchQuery(q))
+    .filter((p) => p.allTokens.length > 0);
+
+  if (parsedQueries.length === 0) return candidates;
+
+  const scored = candidates.map((ds) => {
+    let bestScore = 0;
+    let queriesMatched = 0;
+    for (const pq of parsedQueries) {
+      const rel = scoreDatasetRelevance(ds, pq);
+      if (rel.anchorHits > 0) queriesMatched += 1;
+      if (rel.score > bestScore) bestScore = rel.score;
+    }
+    const multiQueryBonus = Math.min(25, Math.max(0, queriesMatched - 1) * 12);
+    const commercialBonus = commercialOnly && ds.commercialFriendly ? 18 : 0;
+    const popTie = Math.min(20, ds.popularityScore * 0.16);
+    return {
+      ds,
+      total: bestScore + multiQueryBonus + commercialBonus + popTie,
+    };
+  });
+
+  scored.sort((a, b) => b.total - a.total);
+  return scored.map((s) => s.ds);
+}
+
 export async function streamDatasetDiscovery(params: {
   res: Response;
   question: string;
@@ -259,9 +293,9 @@ export async function streamDatasetDiscovery(params: {
     ]);
   }
 
-  // Re-rank merged results across the combined query intent
-  const ranked = filterAndRankByRelevance(combined, `${question} ${plan.queries.join(' ')}`);
-  const topDatasets: Dataset[] = (ranked.length > 0 ? ranked : combined).slice(0, 10);
+  // Re-rank union of per-query results by best match across planned synonym queries
+  const ranked = rankDiscoveryCandidates(combined, plan.queries, question, plan.commercialOnly);
+  const topDatasets: Dataset[] = ranked.slice(0, 10);
 
   sendEvent('datasets', {
     datasets: topDatasets,
