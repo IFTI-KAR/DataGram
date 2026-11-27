@@ -1,4 +1,5 @@
 import { DOMAIN_MAP, isDomainSlug } from '../domains.js';
+import { fetchDataCiteDatasets, fetchDataCiteDetail } from '../sources/datacite.js';
 import {
   fetchDataGovDatasets,
   fetchDataGovDetail,
@@ -10,11 +11,13 @@ import {
   fetchDataversePreview,
 } from '../sources/dataverse.js';
 import { fetchDryadDatasets, fetchDryadDetail, fetchDryadPreview } from '../sources/dryad.js';
+import { fetchEuDatasets, fetchEuDetail, fetchEuPreview } from '../sources/eudata.js';
 import {
   fetchFigshareDatasets,
   fetchFigshareDetail,
   fetchFigsharePreview,
 } from '../sources/figshare.js';
+import { fetchHdxDatasets, fetchHdxDetail, fetchHdxPreview } from '../sources/hdx.js';
 import {
   fetchHuggingFaceDatasets,
   fetchHuggingFaceDetail,
@@ -26,8 +29,21 @@ import {
   fetchKagglePreview,
   isKaggleConfigured,
 } from '../sources/kaggle.js';
+import { fetchNasaDatasets, fetchNasaDetail, fetchNasaPreview } from '../sources/nasa.js';
 import { fetchOpenAlexDatasets, fetchOpenAlexDetail } from '../sources/openalex.js';
+import {
+  fetchOpenCanadaDatasets,
+  fetchOpenCanadaDetail,
+  fetchOpenCanadaPreview,
+} from '../sources/opencanada.js';
 import { fetchOpenMlDatasets, fetchOpenMlDetail, fetchOpenMlPreview } from '../sources/openml.js';
+import {
+  fetchOpenNeuroDatasets,
+  fetchOpenNeuroDetail,
+  fetchOpenNeuroPreview,
+} from '../sources/openneuro.js';
+import { fetchOsfDatasets, fetchOsfDetail } from '../sources/osf.js';
+import { fetchUciDatasets, fetchUciDetail, fetchUciPreview } from '../sources/uci.js';
 import { fetchZenodoDatasets, fetchZenodoDetail, fetchZenodoPreview } from '../sources/zenodo.js';
 import type {
   Dataset,
@@ -44,14 +60,22 @@ import { filterAndRankByRelevance } from '../utils/searchRelevance.js';
 
 const ALL_SOURCES: DatasetSource[] = [
   'huggingface',
+  'kaggle',
   'openml',
+  'uci',
   'zenodo',
   'dataverse',
   'figshare',
   'dryad',
-  'datagov',
+  'datacite',
   'openalex',
-  'kaggle',
+  'osf',
+  'openneuro',
+  'nasa',
+  'datagov',
+  'eudata',
+  'hdx',
+  'opencanada',
 ];
 
 function encodeCursor(offset: number): string {
@@ -117,6 +141,30 @@ async function fetchFromSource(
         break;
       case 'kaggle':
         items = await fetchKaggleDatasets(params);
+        break;
+      case 'uci':
+        items = await fetchUciDatasets(params);
+        break;
+      case 'nasa':
+        items = await fetchNasaDatasets(params);
+        break;
+      case 'hdx':
+        items = await fetchHdxDatasets(params);
+        break;
+      case 'eudata':
+        items = await fetchEuDatasets(params);
+        break;
+      case 'openneuro':
+        items = await fetchOpenNeuroDatasets(params);
+        break;
+      case 'datacite':
+        items = await fetchDataCiteDatasets(params);
+        break;
+      case 'osf':
+        items = await fetchOsfDatasets(params);
+        break;
+      case 'opencanada':
+        items = await fetchOpenCanadaDatasets(params);
         break;
     }
 
@@ -220,14 +268,22 @@ function interleaveBySource(items: Dataset[]): Dataset[] {
   }
   const order: DatasetSource[] = [
     'huggingface',
+    'kaggle',
     'openml',
+    'uci',
     'zenodo',
     'dataverse',
     'openalex',
+    'datacite',
+    'nasa',
+    'hdx',
+    'openneuro',
     'dryad',
     'figshare',
+    'eudata',
     'datagov',
-    'kaggle',
+    'osf',
+    'opencanada',
   ];
   const result: Dataset[] = [];
   let added = true;
@@ -312,7 +368,7 @@ export async function getUnifiedFeed(query: FeedQuery): Promise<FeedResponse> {
     query.sort ??
     (query.tab === 'most-downloaded' ? 'downloads' : query.tab === 'latest' ? 'latest' : 'top');
 
-  const perSourceLimit = selectedSources.length === 1 ? 40 : 14;
+  const perSourceLimit = selectedSources.length === 1 ? 35 : 8;
   const cacheKey = `feed:${selectedSources.join(',')}:${upstreamQuery ?? '__all__'}:${effectiveSort}:${perSourceLimit}`;
 
   const rawBundle = await cachedFetch(cacheKey, 240, async () => {
@@ -389,6 +445,22 @@ export async function getDatasetById(id: string): Promise<Dataset> {
         if (cached) return cached;
         throw new Error('Kaggle dataset details require active feed cache or API credentials');
       }
+      case 'uci':
+        return fetchUciDetail(decoded.sourceId);
+      case 'nasa':
+        return fetchNasaDetail(decoded.sourceId);
+      case 'hdx':
+        return fetchHdxDetail(decoded.sourceId);
+      case 'eudata':
+        return fetchEuDetail(decoded.sourceId);
+      case 'openneuro':
+        return fetchOpenNeuroDetail(decoded.sourceId);
+      case 'datacite':
+        return fetchDataCiteDetail(decoded.sourceId);
+      case 'osf':
+        return fetchOsfDetail(decoded.sourceId);
+      case 'opencanada':
+        return fetchOpenCanadaDetail(decoded.sourceId);
     }
   });
 }
@@ -422,7 +494,21 @@ export async function getDatasetPreview(
         return fetchDataGovPreview(decoded.sourceId);
       case 'kaggle':
         return fetchKagglePreview(decoded.sourceId);
-      case 'openalex': {
+      case 'uci':
+        return fetchUciPreview(decoded.sourceId);
+      case 'nasa':
+        return fetchNasaPreview(decoded.sourceId);
+      case 'hdx':
+        return fetchHdxPreview(decoded.sourceId);
+      case 'eudata':
+        return fetchEuPreview(decoded.sourceId);
+      case 'openneuro':
+        return fetchOpenNeuroPreview(decoded.sourceId);
+      case 'opencanada':
+        return fetchOpenCanadaPreview(decoded.sourceId);
+      case 'openalex':
+      case 'datacite':
+      case 'osf': {
         const detail = await getDatasetById(id);
         return {
           datasetId: id,

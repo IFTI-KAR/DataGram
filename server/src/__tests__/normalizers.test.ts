@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
+import { normalizeDataCiteItem } from '../sources/datacite.js';
 import { normalizeCkanPackage, normalizeDataGovV4Item } from '../sources/datagov.js';
 import { normalizeDataverseItem } from '../sources/dataverse.js';
 import { normalizeDryadDataset } from '../sources/dryad.js';
+import { normalizeEuDataset } from '../sources/eudata.js';
 import { normalizeFigshareItem } from '../sources/figshare.js';
+import { normalizeHdxPackage } from '../sources/hdx.js';
 import { normalizeHuggingFaceDataset } from '../sources/huggingface.js';
 import { normalizeKaggleDataset } from '../sources/kaggle.js';
+import { normalizeNasaCollection } from '../sources/nasa.js';
 import { normalizeOpenAlexWork } from '../sources/openalex.js';
+import { normalizeOpenCanadaPackage } from '../sources/opencanada.js';
 import { normalizeOpenMlListItem } from '../sources/openml.js';
+import { normalizeOpenNeuroDataset } from '../sources/openneuro.js';
+import { normalizeOsfNode } from '../sources/osf.js';
+import { normalizeUciDataset } from '../sources/uci.js';
 import { normalizeZenodoRecord } from '../sources/zenodo.js';
 import {
   decodeDatasetId,
@@ -225,6 +233,94 @@ describe('Source normalizers across all 9 repositories', () => {
     });
     expect(kg.source).toBe('kaggle');
     expect(kg.commercialFriendly).toBe(true);
+  });
+
+  it('normalizes all 8 additional global repositories (UCI, NASA, HDX, EU Data, OpenNeuro, DataCite, OSF, Open Canada)', () => {
+    const uci = normalizeUciDataset({
+      uci_id: 2,
+      name: 'Adult',
+      num_instances: 48842,
+      num_features: 14,
+      data_url: 'https://archive.ics.uci.edu/static/public/2/data.csv',
+      tasks: ['Classification'],
+      variables: [{ name: 'age', type: 'Integer', role: 'Feature' }],
+    });
+    expect(uci.id).toBe('uci--2');
+    expect(uci.numRows).toBe(48842);
+    expect(uci.columns).toHaveLength(1);
+
+    const nasa = normalizeNasaCollection({
+      id: 'C123-GES_DISC',
+      dataset_id: 'MERRA-2 Climate Reanalysis',
+      summary: 'Global atmospheric dataset.',
+      cloud_hosted: true,
+    });
+    expect(nasa.source).toBe('nasa');
+    expect(nasa.domain).toBe('climate-geo');
+    expect(nasa.commercialFriendly).toBe(true);
+
+    const hdx = normalizeHdxPackage({
+      id: 'hdx-1',
+      title: 'Bangladesh Flood Extent',
+      notes: 'OCHA flood monitoring shapefile.',
+      license_title: 'CC-BY-4.0',
+      resources: [{ name: 'flood.csv', format: 'CSV', url: 'https://data.humdata.org/flood.csv' }],
+    });
+    expect(hdx.source).toBe('hdx');
+    expect(hdx.hasLivePreview).toBe(true);
+
+    const eu = normalizeEuDataset({
+      id: 'eu-1',
+      title: { en: 'European Energy Grid Load' },
+      description: { en: 'Hourly electricity demand.' },
+      distributions: [{ format: { id: 'CSV' }, download_url: ['https://data.europa.eu/a.csv'] }],
+    });
+    expect(eu.source).toBe('eudata');
+    expect(eu.title).toBe('European Energy Grid Load');
+
+    const on = normalizeOpenNeuroDataset({
+      id: 'ds000030',
+      analytics: { views: 10000, downloads: 6500 },
+      latestSnapshot: {
+        description: {
+          Name: 'LA5c Study',
+          License: 'CC0',
+          DatasetDOI: '10.18112/openneuro.ds000030',
+        },
+        summary: { totalFiles: 900, size: 85_000_000_000, modalities: ['mri'] },
+      },
+    });
+    expect(on.source).toBe('openneuro');
+    expect(on.domain).toBe('medical-bio');
+    expect(on.commercialFriendly).toBe(true);
+
+    const dc = normalizeDataCiteItem({
+      id: '10.1234/dc.1',
+      attributes: {
+        doi: '10.1234/dc.1',
+        titles: [{ title: 'Global Ocean Buoy Telemetry' }],
+        publisher: 'PANGAEA',
+        publicationYear: 2025,
+        citationCount: 42,
+      },
+    });
+    expect(dc.source).toBe('datacite');
+    expect(dc.citations).toBe(42);
+
+    const osf = normalizeOsfNode({
+      id: 'ma3vt',
+      attributes: { title: 'Cognitive Attention Open Data', description: 'CSV experiment data.' },
+    });
+    expect(osf.source).toBe('osf');
+
+    const ca = normalizeOpenCanadaPackage({
+      id: 'ca-1',
+      title_translated: { en: 'Canadian Air Quality Stations' },
+      license_title: 'Open Government Licence - Canada',
+      resources: [{ name: 'air.csv', format: 'CSV', url: 'https://open.canada.ca/air.csv' }],
+    });
+    expect(ca.source).toBe('opencanada');
+    expect(ca.commercialFriendly).toBe(true);
   });
 
   it('deduplicates datasets sharing identical DOI or canonical ID', () => {

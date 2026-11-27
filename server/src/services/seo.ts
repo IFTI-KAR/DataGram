@@ -107,14 +107,22 @@ export function buildSitemapXml(datasets: Dataset[], siteUrl: string): string {
 
   const sources = [
     'huggingface',
+    'kaggle',
     'openml',
+    'uci',
     'zenodo',
     'dataverse',
     'figshare',
     'dryad',
-    'datagov',
+    'datacite',
     'openalex',
-    'kaggle',
+    'osf',
+    'openneuro',
+    'nasa',
+    'datagov',
+    'eudata',
+    'hdx',
+    'opencanada',
   ];
   const sourceUrls = sources.map((s) => ({
     loc: `${base}/source/${s}`,
@@ -174,7 +182,7 @@ export function buildRssFeedXml(datasets: Dataset[], siteUrl: string): string {
     '    <title>Datagram — Live Public AI Datasets Feed</title>',
     `    <link>${escapeXml(base)}</link>`,
     `    <atom:link href="${escapeXml(base)}/feed.xml" rel="self" type="application/rss+xml" />`,
-    '    <description>Real-time public AI, ML, and scientific datasets aggregated from Hugging Face, OpenML, Zenodo, Harvard Dataverse, Figshare, Dryad, Data.gov, and OpenAlex.</description>',
+    '    <description>Real-time public AI, ML, and scientific datasets aggregated from 17 live repositories including Hugging Face, Kaggle, OpenML, UCI ML, Zenodo, Harvard Dataverse, Figshare, Dryad, DataCite, OpenAlex, OSF, OpenNeuro, NASA Earthdata, Data.gov, EU Data, UN HDX, and Open Canada.</description>',
     '    <language>en-us</language>',
     items,
     '  </channel>',
@@ -188,7 +196,7 @@ export function buildOpenSearchXml(siteUrl: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
   <ShortName>Datagram</ShortName>
-  <Description>Search live public AI &amp; scientific datasets across Hugging Face, OpenML, Zenodo, Dataverse, Figshare, Dryad, Data.gov, and OpenAlex.</Description>
+  <Description>Search live public AI &amp; scientific datasets across 17 repositories including Hugging Face, Kaggle, OpenML, UCI ML, Zenodo, Dataverse, Figshare, Dryad, DataCite, OpenAlex, OSF, OpenNeuro, NASA Earthdata, Data.gov, EU Data, UN HDX, and Open Canada.</Description>
   <InputEncoding>UTF-8</InputEncoding>
   <Url type="text/html" method="get" template="${escapeXml(base)}/search?q={searchTerms}" />
   <Url type="application/json" method="get" template="${escapeXml(base)}/api/feed?q={searchTerms}" />
@@ -200,7 +208,7 @@ export function buildLlmsTxt(siteUrl: string): string {
   const base = siteUrl.replace(/\/$/, '');
   return `# Datagram — Live Public AI Dataset Discovery & Toolkit
 
-> Datagram aggregates live public datasets across Hugging Face Hub, OpenML, Zenodo, Harvard Dataverse, Figshare, Dryad, Data.gov, OpenAlex, and optional Kaggle with live row/schema previews, code loaders, citations, and AI comparison tools.
+> Datagram aggregates live public datasets across 17 open repositories — Hugging Face Hub, Kaggle, OpenML, UCI ML Repository, Zenodo, Harvard Dataverse, Figshare, Dryad, DataCite Commons, OpenAlex, OSF, OpenNeuro, NASA Earthdata, Data.gov (US), European Data Portal, UN HDX, and Open Canada — with live row/schema previews, AI Dataset Finder, code loaders, citations, and comparison tools.
 
 ## Primary Endpoints
 - Web App: ${base}/

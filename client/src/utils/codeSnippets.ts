@@ -90,6 +90,15 @@ ${colHint}bunch = fetch_openml(data_id=${ds.sourceId}, as_frame=True, parser="au
 df = bunch.frame
 print(df.shape)
 print(df.head())`;
+  } else if (ds.source === 'uci') {
+    pandasCode = `# pip install ucimlrepo pandas
+from ucimlrepo import fetch_ucirepo
+
+${colHint}dataset = fetch_ucirepo(id=${ds.sourceId})
+X = dataset.data.features
+y = dataset.data.targets
+print(X.shape)
+print(X.head())`;
   } else if (ds.source === 'huggingface') {
     pandasCode = `# pip install pandas pyarrow huggingface_hub
 import pandas as pd
@@ -209,6 +218,12 @@ kaggle datasets download -d ${ds.sourceId} --unzip -p ./data`;
   } else if (ds.source === 'openml') {
     cliCode = `# Download dataset #${ds.sourceId} from OpenML
 curl -L -o "openml_${ds.sourceId}.${primary.format}" "${primary.url}"`;
+  } else if (ds.source === 'openneuro') {
+    cliCode = `# Download BIDS dataset via OpenNeuro CLI or AWS S3 (no account required)
+pip install openneuro-py
+openneuro-py download --dataset=${ds.sourceId} --target-dir=./${ds.sourceId}
+# Or via AWS CLI:
+aws s3 sync --no-sign-request s3://openneuro.org/${ds.sourceId} ./${ds.sourceId}`;
   } else {
     cliCode = `# Download from ${ds.publisher}${ds.doi ? ` (DOI: ${ds.doi})` : ''}
 curl -L -o "${ds.id}.${primary.format || 'dat'}" "${primary.url}"`;

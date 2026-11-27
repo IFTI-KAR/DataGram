@@ -72,19 +72,27 @@
 
 ## Features
 
-### 9 Live Public Dataset Repositories (Zero Mock Data)
+### 17 Live Public Dataset Repositories (Zero Mock Data)
 
 All datasets are fetched live behind `/api/feed`, normalized into a unified schema with deduplication, cursor pagination, caching (`node-cache`), and graceful per-source fallback:
 
 1. **Hugging Face Hub** (`huggingface.co/api/datasets` + `datasets-server.huggingface.co` for live splits, sizes, column schemas, and first-row previews)
-2. **OpenML** (`openml.org/api/v1/json/data/...` — tabular ML benchmarks with exact row, feature, and class counts)
-3. **Zenodo** (`zenodo.org/api/records?type=dataset` — CERN scientific datasets with DOIs, checksums, and file manifests)
-4. **Harvard Dataverse** (`dataverse.harvard.edu/api/search?type=dataset` — academic, medical, policy, and economics datasets with DOIs)
-5. **Figshare** (`api.figshare.com/v2/articles/search` — multidisciplinary open research datasets)
-6. **Dryad** (`datadryad.org/api/v2/search` — curated CC0 biology, ecology, and clinical science datasets)
-7. **Data.gov** (`api.gsa.gov/technology/datagov/v4/search` — US federal, state, and municipal open government datasets, plus CKAN normalizer support)
-8. **OpenAlex Datasets** (`api.openalex.org/works?filter=type:dataset` — citation-indexed scholarly research datasets)
-9. **Kaggle** (optional via `KAGGLE_USERNAME` / `KAGGLE_KEY` — skipped cleanly if unconfigured)
+2. **Kaggle** (`kaggle.com/api/v1/datasets/...` — community ML benchmarks with full READMEs and live file manifests)
+3. **OpenML** (`openml.org/api/v1/json/data/...` — tabular ML benchmarks with exact row, feature, and class counts)
+4. **UCI Machine Learning Repository** (`archive.ics.uci.edu/api/dataset` — classic & modern ML benchmarks with variable schemas and CSV downloads)
+5. **Zenodo** (`zenodo.org/api/records?type=dataset` — CERN scientific datasets with DOIs, checksums, and file manifests)
+6. **Harvard Dataverse** (`dataverse.harvard.edu/api/search?type=dataset` — academic, medical, policy, and economics datasets with DOIs)
+7. **Figshare** (`api.figshare.com/v2/articles/search` — multidisciplinary open research datasets)
+8. **Dryad** (`datadryad.org/api/v2/search` — curated CC0 biology, ecology, and clinical science datasets)
+9. **DataCite Commons** (`api.datacite.org/dois?resource-type-id=dataset` — global DOI-registered research datasets across universities, GBIF, and PANGAEA)
+10. **OpenAlex Datasets** (`api.openalex.org/works?filter=type:dataset` — citation-indexed scholarly research datasets)
+11. **OSF (Open Science Framework)** (`api.osf.io/v2/nodes/?filter[category]=data` — psychology, clinical, and reproducible open-science data)
+12. **OpenNeuro** (`openneuro.org/crn/graphql` — open BIDS neuroimaging datasets: MRI, fMRI, EEG, MEG, PET)
+13. **NASA Earthdata CMR** (`cmr.earthdata.nasa.gov/search/collections.json` — satellite imagery, Earth observation, and climate reanalysis)
+14. **Data.gov** (`api.gsa.gov/technology/datagov/v4/search` — US federal, state, and municipal open government datasets)
+15. **European Data Portal** (`data.europa.eu/api/hub/search/search` — 1.8M+ official European open datasets)
+16. **HDX (Humanitarian Data Exchange)** (`data.humdata.org/api/3/action/package_search` — UN OCHA global health, climate, South Asia & crisis datasets)
+17. **Open Canada** (`open.canada.ca/data/api/3/action/package_search` — Government of Canada open datasets)
 
 ### Instagram-Style Discovery & Mobile-First PWA
 

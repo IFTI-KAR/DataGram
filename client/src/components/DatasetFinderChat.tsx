@@ -186,7 +186,7 @@ export function DatasetFinderChat({ compact = false }: DatasetFinderChatProps) {
       {messages.length > 0 && (
         <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-200/80 dark:border-zinc-800/80">
           <span className="text-[12px] text-zinc-500">
-            Live recommendations across 9 open dataset repositories
+            Live recommendations across 17 open dataset repositories
           </span>
           <button
             type="button"
@@ -222,8 +222,9 @@ export function DatasetFinderChat({ compact = false }: DatasetFinderChatProps) {
               </h2>
               <p className="text-[13px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 Tell me your task, domain, language, license requirement, or size budget. I plan
-                targeted searches across Hugging Face, OpenML, Zenodo, Dataverse, Figshare, Dryad,
-                Data.gov, and OpenAlex — and return only verified live datasets.
+                targeted searches across 17 live repositories — including Hugging Face, Kaggle,
+                OpenML, UCI ML, Zenodo, Dataverse, DataCite, OpenAlex, NASA Earthdata, OpenNeuro, EU
+                Data, HDX, and Data.gov — and return only verified live datasets.
               </p>
             </div>
 

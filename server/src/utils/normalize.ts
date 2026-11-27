@@ -3,14 +3,22 @@ import type { Dataset, DatasetModality, DatasetSource, DomainSlug, SizeBracket }
 
 const SOURCE_PREFIX: Record<DatasetSource, string> = {
   huggingface: 'hf',
+  kaggle: 'kaggle',
   openml: 'openml',
+  uci: 'uci',
   zenodo: 'zenodo',
   dataverse: 'dataverse',
   figshare: 'figshare',
   dryad: 'dryad',
-  datagov: 'datagov',
+  datacite: 'datacite',
   openalex: 'openalex',
-  kaggle: 'kaggle',
+  osf: 'osf',
+  openneuro: 'openneuro',
+  nasa: 'nasa',
+  datagov: 'datagov',
+  eudata: 'eudata',
+  hdx: 'hdx',
+  opencanada: 'opencanada',
 };
 
 const PREFIX_TO_SOURCE: Record<string, DatasetSource> = Object.fromEntries(
@@ -158,9 +166,18 @@ export function normalizeLicense(raw: string | null | undefined, url?: string): 
       licenseUrl: url,
     };
   }
-  if (lower === 'us-pd' || lower.includes('us-gov') || lower.includes('usa-public')) {
+  if (
+    lower === 'us-pd' ||
+    lower.includes('us-gov') ||
+    lower.includes('usa-public') ||
+    lower.includes('open-government-licence') ||
+    lower.includes('open-government-license') ||
+    lower.includes('ca-ogl') ||
+    lower.includes('uk-ogl')
+  ) {
     return {
-      license: 'US Public Domain',
+      license:
+        lower.includes('canada') || lower.includes('ca-ogl') ? 'OGL-Canada' : 'Public Domain',
       commercialFriendly: true,
       licenseUrl: url,
     };

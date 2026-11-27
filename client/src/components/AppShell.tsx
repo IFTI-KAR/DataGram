@@ -177,7 +177,7 @@ export function AppShell({ children, rightRail, wide = false }: AppShellProps) {
           </button>
 
           <div className="hidden xl:flex items-center justify-between px-3 pt-1 text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
-            <span>9 live repos</span>
+            <span>17 live repos</span>
             <a href="/feed.xml" className="hover:text-zinc-700 dark:hover:text-zinc-300">
               RSS
             </a>

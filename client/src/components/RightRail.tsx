@@ -164,19 +164,7 @@ export function RightRail({ onSelectDomain }: RightRailProps) {
           <span>Live indexed repositories</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              'huggingface',
-              'openml',
-              'zenodo',
-              'dataverse',
-              'figshare',
-              'dryad',
-              'datagov',
-              'openalex',
-              'kaggle',
-            ] as const
-          ).map((src) => (
+          {(Object.keys(SOURCE_META) as Array<keyof typeof SOURCE_META>).map((src) => (
             <Link
               key={src}
               to={`/source/${src}`}

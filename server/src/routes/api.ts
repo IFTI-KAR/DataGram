@@ -26,14 +26,22 @@ import { cachedFetch } from '../utils/cache.js';
 
 const VALID_SOURCES = new Set<string>([
   'huggingface',
+  'kaggle',
   'openml',
+  'uci',
   'zenodo',
   'dataverse',
   'figshare',
   'dryad',
-  'datagov',
+  'datacite',
   'openalex',
-  'kaggle',
+  'osf',
+  'openneuro',
+  'nasa',
+  'datagov',
+  'eudata',
+  'hdx',
+  'opencanada',
 ]);
 
 const VALID_MODALITIES = new Set<string>([

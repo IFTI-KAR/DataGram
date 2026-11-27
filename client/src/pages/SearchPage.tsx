@@ -181,7 +181,7 @@ export function SearchPage() {
     ? SOURCE_META[fixedSource]?.description
     : fixedDomain
       ? DOMAIN_MAP.get(fixedDomain)?.tagline
-      : 'Query across Hugging Face, OpenML, Zenodo, Harvard Dataverse, Figshare, Dryad, Data.gov, and OpenAlex';
+      : 'Query across 17 live public repositories — Hugging Face, Kaggle, OpenML, UCI ML, Zenodo, Dataverse, Figshare, Dryad, DataCite, OpenAlex, OSF, OpenNeuro, NASA, Data.gov, EU Data, HDX, and Open Canada';
 
   return (
     <AppShell wide>

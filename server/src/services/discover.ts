@@ -25,14 +25,22 @@ const VALID_MODALITIES = new Set<string>([
 
 const VALID_SOURCES = new Set<string>([
   'huggingface',
+  'kaggle',
   'openml',
+  'uci',
   'zenodo',
   'dataverse',
   'figshare',
   'dryad',
-  'datagov',
+  'datacite',
   'openalex',
-  'kaggle',
+  'osf',
+  'openneuro',
+  'nasa',
+  'datagov',
+  'eudata',
+  'hdx',
+  'opencanada',
 ]);
 
 export function buildFallbackDiscoveryPlan(question: string): DiscoveryPlan {
@@ -71,13 +79,22 @@ export function buildFallbackDiscoveryPlan(question: string): DiscoveryPlan {
 
   let source: DatasetSource | undefined;
   if (/\bhugging\s*face\b/i.test(lower)) source = 'huggingface';
+  else if (/\bkaggle\b/i.test(lower)) source = 'kaggle';
   else if (/\bopenml\b/i.test(lower)) source = 'openml';
+  else if (/\buci\b/i.test(lower)) source = 'uci';
   else if (/\bzenodo\b/i.test(lower)) source = 'zenodo';
   else if (/\bdataverse\b/i.test(lower)) source = 'dataverse';
   else if (/\bfigshare\b/i.test(lower)) source = 'figshare';
   else if (/\bdryad\b/i.test(lower)) source = 'dryad';
-  else if (/\bdata\.gov\b/i.test(lower)) source = 'datagov';
+  else if (/\bdatacite\b/i.test(lower)) source = 'datacite';
   else if (/\bopenalex\b/i.test(lower)) source = 'openalex';
+  else if (/\bosf\b/i.test(lower)) source = 'osf';
+  else if (/\bopenneuro\b/i.test(lower)) source = 'openneuro';
+  else if (/\bnasa\b/i.test(lower)) source = 'nasa';
+  else if (/\bdata\.gov\b/i.test(lower)) source = 'datagov';
+  else if (/\beu\s*data|data\.europa\b/i.test(lower)) source = 'eudata';
+  else if (/\bhdx|humanitarian\b/i.test(lower)) source = 'hdx';
+  else if (/\bopen\s*canada\b/i.test(lower)) source = 'opencanada';
 
   const commercialOnly = /\b(commercial|mit|apache|cc0|permissive|production)\b/i.test(lower);
 
@@ -103,12 +120,12 @@ export async function planDiscoveryQueries(
   const messages: ChatMessage[] = [
     {
       role: 'system',
-      content: `You are Datagram's Search Query Planner. Convert the user's natural-language dataset request into 2 to 3 crisp, high-recall keyword queries that work well on Hugging Face, OpenML, Zenodo, Harvard Dataverse, Figshare, Dryad, Data.gov, and OpenAlex.
+      content: `You are Datagram's Search Query Planner. Convert the user's natural-language dataset request into 2 to 3 crisp, high-recall keyword queries that work well across 17 live public repositories: Hugging Face, Kaggle, OpenML, UCI ML Repository, Zenodo, Harvard Dataverse, Figshare, Dryad, DataCite, OpenAlex, OSF, OpenNeuro, NASA Earthdata, Data.gov, European Data Portal, UN HDX, and Open Canada.
 Return ONLY valid JSON:
 {
   "queries": ["short focused query 1", "synonym or acronym query 2"],
   "modality": "text" | "image" | "video" | "audio" | "tabular" | "multimodal" | "graph" | null,
-  "source": "huggingface" | "openml" | "zenodo" | "dataverse" | "figshare" | "dryad" | "datagov" | "openalex" | null,
+  "source": "huggingface" | "kaggle" | "openml" | "uci" | "zenodo" | "dataverse" | "figshare" | "dryad" | "datacite" | "openalex" | "osf" | "openneuro" | "nasa" | "datagov" | "eudata" | "hdx" | "opencanada" | null,
   "commercialOnly": true | false,
   "language": "en" | "bn" | ... | null
 }

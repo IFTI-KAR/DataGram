@@ -184,12 +184,26 @@ export const SOURCE_META: Record<
     color: '#f59e0b',
     website: 'https://huggingface.co/datasets',
   },
+  kaggle: {
+    name: 'Kaggle',
+    shortName: 'Kaggle',
+    description: 'Community ML competitions, tabular benchmarks, NLP corpora, and vision packs',
+    color: '#06b6d4',
+    website: 'https://www.kaggle.com/datasets',
+  },
   openml: {
     name: 'OpenML',
     shortName: 'OpenML',
     description: 'Curated tabular machine learning benchmarks with exact row and feature schemas',
     color: '#0ea5e9',
     website: 'https://www.openml.org',
+  },
+  uci: {
+    name: 'UCI ML Repository',
+    shortName: 'UCI ML',
+    description: 'Classic and modern academic machine learning benchmarks with feature metadata',
+    color: '#2563eb',
+    website: 'https://archive.ics.uci.edu',
   },
   zenodo: {
     name: 'Zenodo',
@@ -220,13 +234,13 @@ export const SOURCE_META: Record<
     color: '#10b981',
     website: 'https://datadryad.org',
   },
-  datagov: {
-    name: 'Data.gov',
-    shortName: 'Data.gov',
+  datacite: {
+    name: 'DataCite Commons',
+    shortName: 'DataCite',
     description:
-      'US federal, state, and municipal open government, health, climate, and finance data',
-    color: '#14b8a6',
-    website: 'https://catalog.data.gov',
+      'Global DOI registry spanning university, laboratory, and national research repositories',
+    color: '#8b5cf6',
+    website: 'https://commons.datacite.org',
   },
   openalex: {
     name: 'OpenAlex Datasets',
@@ -235,13 +249,57 @@ export const SOURCE_META: Record<
     color: '#6366f1',
     website: 'https://openalex.org',
   },
-  kaggle: {
-    name: 'Kaggle',
-    shortName: 'Kaggle',
+  osf: {
+    name: 'OSF (Open Science)',
+    shortName: 'OSF',
+    description: 'Open Science Framework behavioral, neuroscience, psychology, and lab datasets',
+    color: '#0284c7',
+    website: 'https://osf.io',
+  },
+  openneuro: {
+    name: 'OpenNeuro',
+    shortName: 'OpenNeuro',
+    description: 'Open BIDS MRI, fMRI, EEG, MEG, and intracranial neuroimaging datasets',
+    color: '#d946ef',
+    website: 'https://openneuro.org',
+  },
+  nasa: {
+    name: 'NASA Earthdata',
+    shortName: 'NASA Earthdata',
+    description: 'Satellite imagery, climate reanalysis, oceanography, and Earth observation data',
+    color: '#ef4444',
+    website: 'https://search.earthdata.nasa.gov',
+  },
+  datagov: {
+    name: 'Data.gov (US)',
+    shortName: 'Data.gov',
     description:
-      'Community competition and benchmark datasets (enabled when API credentials are set)',
-    color: '#06b6d4',
-    website: 'https://www.kaggle.com/datasets',
+      'US federal, state, and municipal open government, health, climate, and finance data',
+    color: '#14b8a6',
+    website: 'https://catalog.data.gov',
+  },
+  eudata: {
+    name: 'European Data Portal',
+    shortName: 'EU Data',
+    description:
+      'Official European Union & member-state public sector, energy, and census datasets',
+    color: '#38bdf8',
+    website: 'https://data.europa.eu',
+  },
+  hdx: {
+    name: 'UN HDX (Humanitarian)',
+    shortName: 'UN HDX',
+    description:
+      'UN OCHA global crisis, health, population, food security, and geospatial datasets',
+    color: '#22c55e',
+    website: 'https://data.humdata.org',
+  },
+  opencanada: {
+    name: 'Open Canada',
+    shortName: 'Open Canada',
+    description: 'Government of Canada open statistics, environment, health, and civic datasets',
+    color: '#f43f5e',
+    website: 'https://open.canada.ca',
   },
 };
 

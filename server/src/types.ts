@@ -1,13 +1,21 @@
 export type DatasetSource =
   | 'huggingface'
+  | 'kaggle'
   | 'openml'
+  | 'uci'
   | 'zenodo'
   | 'dataverse'
   | 'figshare'
   | 'dryad'
-  | 'datagov'
+  | 'datacite'
   | 'openalex'
-  | 'kaggle';
+  | 'osf'
+  | 'openneuro'
+  | 'nasa'
+  | 'datagov'
+  | 'eudata'
+  | 'hdx'
+  | 'opencanada';
 
 export type DatasetModality =
   'text' | 'image' | 'video' | 'audio' | 'tabular' | 'multimodal' | 'graph';

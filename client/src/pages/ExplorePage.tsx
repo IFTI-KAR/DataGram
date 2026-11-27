@@ -10,17 +10,7 @@ import type { Dataset, DatasetSource } from '../types/dataset';
 import { fetchFeed } from '../utils/api';
 import { DOMAINS, SOURCE_META } from '../utils/domains';
 
-const EXPLORE_SOURCES: DatasetSource[] = [
-  'huggingface',
-  'openml',
-  'zenodo',
-  'dataverse',
-  'figshare',
-  'dryad',
-  'datagov',
-  'openalex',
-  'kaggle',
-];
+const EXPLORE_SOURCES = Object.keys(SOURCE_META) as DatasetSource[];
 
 export function ExplorePage() {
   const [selectedSource, setSelectedSource] = useState<DatasetSource | 'all'>('all');
