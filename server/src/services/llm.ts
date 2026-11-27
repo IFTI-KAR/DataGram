@@ -248,6 +248,93 @@ async function generateWithFallback(
   return null;
 }
 
+export async function generateTextWithFallback(
+  messages: ChatMessage[],
+  jsonMode = false
+): Promise<{ text: string; provider: string } | null> {
+  return generateWithFallback(messages, jsonMode);
+}
+
+export async function streamChatWithFallback(
+  messages: ChatMessage[],
+  callbacks: {
+    onMeta: (meta: { configured: boolean; provider: string }) => void;
+    onDelta: (text: string) => void;
+  }
+): Promise<boolean> {
+  const chain = getProviderChain();
+  if (chain.length === 0) return false;
+
+  for (const provider of chain) {
+    try {
+      if (provider.kind === 'openai-compatible') {
+        const upstream = await fetch(`${provider.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${provider.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: provider.model,
+            messages,
+            temperature: 0.3,
+            stream: true,
+          }),
+          signal: AbortSignal.timeout(45_000),
+        });
+
+        if (!upstream.ok || !upstream.body) {
+          throw new Error(`${provider.name} stream failed: HTTP ${upstream.status}`);
+        }
+
+        callbacks.onMeta({ configured: true, provider: `${provider.name} (${provider.model})` });
+
+        const reader = upstream.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() ?? '';
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(payload) as {
+                choices?: Array<{ delta?: { content?: string } }>;
+              };
+              const delta = parsed.choices?.[0]?.delta?.content;
+              if (delta) {
+                callbacks.onDelta(delta);
+              }
+            } catch {
+              // ignore malformed chunk
+            }
+          }
+        }
+        return true;
+      }
+
+      const text = await callGemini(provider, messages, false);
+      callbacks.onMeta({ configured: true, provider: `${provider.name} (${provider.model})` });
+      const parts = text.match(/.{1,60}(\s|$)/g) ?? [text];
+      for (const chunk of parts) {
+        callbacks.onDelta(chunk);
+      }
+      return true;
+    } catch {
+      // try next provider
+    }
+  }
+
+  return false;
+}
+
 export function buildDatasetContextBlock(
   dataset: Dataset,
   preview?: DatasetPreview | null

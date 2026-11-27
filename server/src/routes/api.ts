@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { DOMAINS, isDomainSlug } from '../domains.js';
 import { getDatasetById, getDatasetPreview, getUnifiedFeed } from '../services/aggregator.js';
+import { streamDatasetDiscovery } from '../services/discover.js';
 import {
   generateDatasetBreakdown,
   generateDatasetComparison,
@@ -78,6 +79,19 @@ const chatSchema = z.object({
 const compareSchema = z.object({
   datasetIds: z.array(z.string().min(3)).min(2).max(15),
   focusPrompt: z.string().max(1000).optional(),
+});
+
+const discoverSchema = z.object({
+  question: z.string().trim().min(1).max(3000),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().transform((v) => v.slice(0, 8_000)),
+      })
+    )
+    .transform((arr) => arr.filter((m) => m.content.trim().length > 0).slice(-12))
+    .default([]),
 });
 
 function getSiteUrl(reqHost?: string, proto?: string): string {
@@ -265,6 +279,33 @@ export function createApiRouter(): Router {
       if (!res.headersSent) {
         res.status(500).json({
           error: err instanceof Error ? err.message : 'Chat stream failed',
+        });
+      } else {
+        res.end();
+      }
+    }
+  });
+
+  router.post('/discover', aiLimiter, async (req, res) => {
+    const parsed = discoverSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid discovery request', details: parsed.error.flatten() });
+      return;
+    }
+
+    try {
+      const { question, history } = parsed.data;
+      const safeHistory: Array<{ role: 'user' | 'assistant'; content: string }> = history.map(
+        (m) => ({
+          role: m.role === 'assistant' ? 'assistant' : 'user',
+          content: String(m.content ?? ''),
+        })
+      );
+      await streamDatasetDiscovery({ res, question, history: safeHistory });
+    } catch (err) {
+      if (!res.headersSent) {
+        res.status(500).json({
+          error: err instanceof Error ? err.message : 'Discovery chat failed',
         });
       } else {
         res.end();

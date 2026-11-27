@@ -76,6 +76,7 @@ export function buildRobotsTxt(siteUrl: string): string {
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/chat',
+    'Disallow: /api/discover',
     'Disallow: /api/simplify',
     'Disallow: /api/compare',
     '',
@@ -92,6 +93,7 @@ export function buildSitemapXml(datasets: Dataset[], siteUrl: string): string {
     { loc: `${base}/`, priority: '1.0', changefreq: 'hourly' },
     { loc: `${base}/explore`, priority: '0.9', changefreq: 'hourly' },
     { loc: `${base}/search`, priority: '0.9', changefreq: 'daily' },
+    { loc: `${base}/assistant`, priority: '0.85', changefreq: 'weekly' },
     { loc: `${base}/compare`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${base}/domains`, priority: '0.8', changefreq: 'daily' },
   ];

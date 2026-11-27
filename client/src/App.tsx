@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AssistantPage } from './pages/AssistantPage';
 import { ComparePage } from './pages/ComparePage';
 import { DatasetDetailPage } from './pages/DatasetDetailPage';
 import { DomainsPage } from './pages/DomainsPage';
@@ -26,6 +27,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/source/:source" element={<SearchPage />} />
           <Route path="/domain/:slug" element={<SearchPage />} />
           <Route path="/dataset/:id" element={<DatasetDetailPage />} />

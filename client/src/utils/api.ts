@@ -192,3 +192,72 @@ export async function streamDatasetChatRequest(params: {
     }
   }
 }
+
+export async function streamDatasetDiscoveryRequest(params: {
+  question: string;
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  onStatus?: (status: { step: string; message: string; queries?: string[] }) => void;
+  onDatasets?: (payload: { datasets: Dataset[]; queries: string[]; totalFound: number }) => void;
+  onMeta?: (meta: { configured: boolean; provider: string }) => void;
+  onDelta: (text: string) => void;
+  signal?: AbortSignal;
+}): Promise<void> {
+  const res = await fetch('/api/discover', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question: params.question,
+      history: params.history,
+    }),
+    signal: params.signal,
+  });
+
+  if (!res.ok || !res.body) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Discovery chat failed (${res.status})`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let currentEvent = 'message';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        currentEvent = 'message';
+        continue;
+      }
+      if (line.startsWith('event:')) {
+        currentEvent = line.slice(6).trim();
+        continue;
+      }
+      if (line.startsWith('data:')) {
+        const jsonStr = line.slice(5).trim();
+        try {
+          const payload = JSON.parse(jsonStr);
+          if (currentEvent === 'status' && params.onStatus) {
+            params.onStatus(payload);
+          } else if (currentEvent === 'datasets' && params.onDatasets) {
+            params.onDatasets(payload);
+          } else if (currentEvent === 'meta' && params.onMeta) {
+            params.onMeta(payload);
+          } else if (currentEvent === 'delta' && typeof payload.text === 'string') {
+            params.onDelta(payload.text);
+          } else if (currentEvent === 'error' && typeof payload.message === 'string') {
+            throw new Error(payload.message);
+          }
+        } catch (err) {
+          if (currentEvent === 'error') throw err;
+        }
+      }
+    }
+  }
+}

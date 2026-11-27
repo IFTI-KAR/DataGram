@@ -4,14 +4,19 @@ import {
   GitCompareArrows,
   Grid2x2,
   Home,
+  Maximize2,
   Moon,
   Search,
+  Sparkles,
   Sun,
   User,
+  X,
 } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useLibraryStore } from '../store/useLibraryStore';
+import { DatasetFinderChat } from './DatasetFinderChat';
 
 interface AppShellProps {
   children: ReactNode;
@@ -23,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/explore', label: 'Explore', icon: Compass },
   { to: '/search', label: 'Search', icon: Search },
+  { to: '/assistant', label: 'AI Finder', icon: Sparkles },
   { to: '/compare', label: 'Compare', icon: GitCompareArrows },
   { to: '/saved', label: 'Saved', icon: Bookmark },
   { to: '/domains', label: 'Domains', icon: Grid2x2 },
@@ -93,6 +99,8 @@ export function AppShell({ children, rightRail, wide = false }: AppShellProps) {
   const compareCount = useLibraryStore((s) => s.compareQueue.length);
   const savedCount = useLibraryStore((s) => Object.keys(s.savedItems).length);
   const location = useLocation();
+  const [finderOpen, setFinderOpen] = useState(false);
+  const isAssistantPage = location.pathname === '/assistant';
 
   useEffect(() => {
     const root = document.documentElement;
@@ -183,6 +191,13 @@ export function AppShell({ children, rightRail, wide = false }: AppShellProps) {
           <BrandMark />
           <div className="flex items-center gap-1.5">
             <Link
+              to="/assistant"
+              aria-label="AI Dataset Finder"
+              className="p-2 rounded-lg text-orange-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              <Sparkles className="w-5 h-5" strokeWidth={1.75} />
+            </Link>
+            <Link
               to="/domains"
               aria-label="Browse domains"
               className="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800"
@@ -264,6 +279,65 @@ export function AppShell({ children, rightRail, wide = false }: AppShellProps) {
           })}
         </div>
       </nav>
+      {/* Floating AI Dataset Finder Quick Launcher (hidden on /assistant) */}
+      {!isAssistantPage && (
+        <button
+          type="button"
+          onClick={() => setFinderOpen(true)}
+          aria-label="Open AI Dataset Finder"
+          className="fixed right-4 bottom-20 md:bottom-6 md:right-6 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-lg border border-zinc-700/40 dark:border-zinc-300 text-[13px] font-medium hover:opacity-95 transition-opacity cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-orange-500" />
+          <span>AI Finder</span>
+        </button>
+      )}
+
+      {/* Slide-over AI Dataset Finder Drawer */}
+      {finderOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 h-dvh w-screen bg-black/55 backdrop-blur-xs flex justify-end"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setFinderOpen(false);
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="AI Dataset Finder"
+          >
+            <div className="w-full max-w-[460px] h-full bg-white dark:bg-[#14171d] border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col">
+              <div className="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <span className="text-[14px] font-semibold text-zinc-950 dark:text-zinc-50">
+                    AI Dataset Finder
+                  </span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Link
+                    to="/assistant"
+                    onClick={() => setFinderOpen(false)}
+                    title="Open full page"
+                    className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    <Maximize2 className="w-4 h-4" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setFinderOpen(false)}
+                    aria-label="Close AI Finder"
+                    className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 p-4 overflow-hidden flex flex-col">
+                <DatasetFinderChat compact onNavigateAway={() => setFinderOpen(false)} />
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
