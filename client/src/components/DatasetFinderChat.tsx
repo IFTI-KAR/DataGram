@@ -3,6 +3,7 @@ import {
   Bookmark,
   Check,
   Code2,
+  ExternalLink,
   GitCompareArrows,
   Loader2,
   Quote,
@@ -14,7 +15,7 @@ import {
   Table2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useLibraryStore } from '../store/useLibraryStore';
 import type { Dataset } from '../types/dataset';
 import { streamDatasetDiscoveryRequest } from '../utils/api';
@@ -57,11 +58,9 @@ const STARTER_PROMPTS = [
 
 interface DatasetFinderChatProps {
   compact?: boolean;
-  onNavigateAway?: () => void;
 }
 
-export function DatasetFinderChat({ compact = false, onNavigateAway }: DatasetFinderChatProps) {
-  const navigate = useNavigate();
+export function DatasetFinderChat({ compact = false }: DatasetFinderChatProps) {
   const [messages, setMessages] = useState<FinderMessage[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -178,8 +177,7 @@ export function DatasetFinderChat({ compact = false, onNavigateAway }: DatasetFi
     for (const ds of datasets.slice(0, 5)) {
       addToCompare(ds);
     }
-    onNavigateAway?.();
-    navigate('/compare');
+    window.open('/compare', '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -269,7 +267,8 @@ export function DatasetFinderChat({ compact = false, onNavigateAway }: DatasetFi
                         <Link
                           key={q}
                           to={`/search?q=${encodeURIComponent(q)}`}
-                          onClick={() => onNavigateAway?.()}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-300 hover:underline"
                         >
                           {q}
@@ -333,25 +332,38 @@ export function DatasetFinderChat({ compact = false, onNavigateAway }: DatasetFi
                               <div className="flex items-start justify-between gap-2">
                                 <Link
                                   to={`/dataset/${encodeURIComponent(ds.id)}`}
-                                  onClick={() => onNavigateAway?.()}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   className="text-[13px] font-semibold text-zinc-950 dark:text-zinc-50 hover:text-orange-600 dark:hover:text-orange-400 line-clamp-1 flex items-center gap-1 min-w-0"
                                 >
                                   <span className="truncate">{ds.title}</span>
                                   <ArrowUpRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
                                 </Link>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    saved ? unsaveDataset(ds.id) : saveDataset(ds, 'default')
-                                  }
-                                  aria-label={saved ? 'Remove bookmark' : 'Save dataset'}
-                                  className="p-1 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 shrink-0 cursor-pointer"
-                                >
-                                  <Bookmark
-                                    className="w-3.5 h-3.5"
-                                    fill={saved ? 'currentColor' : 'none'}
-                                  />
-                                </button>
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <a
+                                    href={ds.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Open upstream repository in new tab"
+                                    title={`Open on ${SOURCE_META[ds.source].name}`}
+                                    className="p-1 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                  </a>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      saved ? unsaveDataset(ds.id) : saveDataset(ds, 'default')
+                                    }
+                                    aria-label={saved ? 'Remove bookmark' : 'Save dataset'}
+                                    className="p-1 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                                  >
+                                    <Bookmark
+                                      className="w-3.5 h-3.5"
+                                      fill={saved ? 'currentColor' : 'none'}
+                                    />
+                                  </button>
+                                </div>
                               </div>
 
                               <p className="text-[12px] text-zinc-500 dark:text-zinc-400 line-clamp-2">

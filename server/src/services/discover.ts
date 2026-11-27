@@ -314,7 +314,7 @@ export async function streamDatasetDiscovery(params: {
       ? topDatasets
           .map(
             (d, idx) =>
-              `[${idx + 1}] Title: ${d.title} | Source: ${d.publisher} (${d.source}) | ID: ${d.sourceId} | Modality: ${d.modalities.join(', ')} | Tasks: ${d.tasks.join(', ')} | Formats: ${d.formats.join(', ')} | Size: ${d.sizeLabel ?? 'unknown'} | Rows: ${d.numRows ?? 'unknown'} | License: ${d.license} (Commercial OK: ${d.commercialFriendly ? 'Yes' : 'No/Verify'}) | Live Preview: ${d.hasLivePreview ? 'Yes' : 'No'} | Downloads: ${d.downloads} | Citations: ${d.citations} | Description: ${d.description.slice(0, 260)}`
+              `[${idx + 1}] Title: ${d.title} | DatagramPath: /dataset/${encodeURIComponent(d.id)} | SourceURL: ${d.url} | Source: ${d.publisher} (${d.source}) | ID: ${d.sourceId} | Modality: ${d.modalities.join(', ')} | Tasks: ${d.tasks.join(', ')} | Formats: ${d.formats.join(', ')} | Size: ${d.sizeLabel ?? 'unknown'} | Rows: ${d.numRows ?? 'unknown'} | License: ${d.license} (Commercial OK: ${d.commercialFriendly ? 'Yes' : 'No/Verify'}) | Live Preview: ${d.hasLivePreview ? 'Yes' : 'No'} | Downloads: ${d.downloads} | Citations: ${d.citations} | Description: ${d.description.slice(0, 260)}`
           )
           .join('\n')
       : 'No exact live matches returned for those queries.';
@@ -326,9 +326,10 @@ export async function streamDatasetDiscovery(params: {
 Rules:
 1. Recommend ONLY datasets from the LIVE SEARCH RESULTS provided below. NEVER invent, hallucinate, or cite datasets that are not in the list.
 2. Start with a concise direct recommendation (2-3 sentences), followed by a compact Markdown comparison table of the top 3-6 picks (columns: Dataset | Source | Scale & Format | License | Best For).
-3. Highlight commercial safety, live preview availability, and any caveats (missing license, small scale, language mismatch).
-4. If the user's request is broad or no exact match was found, explain what was found and suggest 2-3 concrete ways to refine the search.
-5. Keep responses crisp, structured, and actionable — users already see clickable cards below your message to Preview, Load in Code, Cite, or Compare each dataset.`,
+3. Always format dataset titles as clickable Markdown links using their exact DatagramPath (e.g. [Dataset Title](/dataset/...)) so clicking opens the dataset in a new tab.
+4. Highlight commercial safety, live preview availability, and any caveats (missing license, small scale, language mismatch).
+5. If the user's request is broad or no exact match was found, explain what was found and suggest 2-3 concrete ways to refine the search.
+6. Keep responses crisp, structured, and actionable — users also see clickable cards below your message to Preview, Load in Code, Cite, or Compare each dataset.`,
     },
     ...history.slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 3000) })),
     {
@@ -356,7 +357,7 @@ Rules:
               .slice(0, 6)
               .map(
                 (d) =>
-                  `| **${d.title.replace(/\|/g, '/')}** | ${d.publisher} | ${d.modality} (${d.formats.slice(0, 2).join(', ')}) | ${d.license}${d.commercialFriendly ? ' (Commercial OK)' : ''} |`
+                  `| [**${d.title.replace(/\|/g, '/')}**](/dataset/${encodeURIComponent(d.id)}) | [${d.publisher}](${d.url}) | ${d.modality} (${d.formats.slice(0, 2).join(', ')}) | ${d.license}${d.commercialFriendly ? ' (Commercial OK)' : ''} |`
               ),
             '',
             'Use the clickable dataset cards below to **Preview rows**, **Load in Code**, **Cite**, or send the top picks straight to **Compare**.',
