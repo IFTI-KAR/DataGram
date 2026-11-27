@@ -8,25 +8,65 @@
 
 ## Screenshots
 
-### Home Feed & 14 Domain Stories
+### Home Feed & 14 Domain Stories (Dark Mode)
 
 ![Datagram Home Feed](docs/screenshots/home-feed.png)
+
+### Light Theme & Responsive Discovery Layout
+
+![Datagram Light Theme](docs/screenshots/home-light.png)
+
+### Auto-Advancing Domain Story Viewer
+
+![Datagram Domain Story Viewer](docs/screenshots/story-viewer.png)
+
+### AI Dataset Finder Chatbot (`/assistant` + Global `AI Finder` Drawer)
+
+![Datagram AI Dataset Finder](docs/screenshots/ai-finder.png)
 
 ### Relevance-Ranked Cross-Repository Search & Faceted Filters
 
 ![Datagram Smart Search](docs/screenshots/smart-search.png)
 
+### Cross-Repository Explore Showcase
+
+![Datagram Explore](docs/screenshots/explore.png)
+
 ### Live Data Preview, Split Explorer & Column Schema
 
 ![Datagram Live Preview](docs/screenshots/live-preview.png)
+
+### 1-Tap AI Dataset Breakdown (ELI5 / Practitioner / Researcher + Listen TTS)
+
+![Datagram AI Dataset Breakdown](docs/screenshots/ai-summary.png)
+
+### 1-Tap Code Loader (HF Datasets, Pandas, Polars, PyTorch, DuckDB SQL, curl / CLI)
+
+![Datagram Code Loader](docs/screenshots/code-loader.png)
 
 ### Ask This Dataset — Streaming Multi-Turn AI Chat (GFM Markdown & Tables)
 
 ![Datagram Ask AI Chat](docs/screenshots/ask-ai.png)
 
+### 9-Format Dataset Citations & In-Text Export
+
+![Datagram 9-Format Citations](docs/screenshots/citations.png)
+
 ### Dataset Comparison & Benchmark Builder (`.docx`, `.md`, `.tex`, `.csv`, Bulk Citations)
 
 ![Datagram Comparison Builder](docs/screenshots/compare-builder.png)
+
+### 14 Research Domain & Modality Hubs
+
+![Datagram Domains](docs/screenshots/domains.png)
+
+### Saved Library, Custom Folders, Notes & Tags
+
+![Datagram Saved Library](docs/screenshots/saved-library.png)
+
+### Profile, Exploration History & Daily/Weekly Digest Generator
+
+![Datagram Profile and Digest](docs/screenshots/profile-digest.png)
 
 ---
 
@@ -48,7 +88,7 @@ All datasets are fetched live behind `/api/feed`, normalized into a unified sche
 
 ### Instagram-Style Discovery & Mobile-First PWA
 
-- **Responsive 3-Column Layout**: Desktop left navigation rail (`Datagram`, Home, Explore, Search, Compare, Saved, Domains, Profile, Theme toggle), centered `~470px` virtualized feed (`react-virtuoso`), and right rail with live **Trending Datasets** + **Suggested Domains**; mobile top bar, bottom tabs, safe-area padding, 16px inputs, pull-to-refresh, and persistent light/dark themes.
+- **Responsive 3-Column Layout**: Desktop left navigation rail (`Datagram`, Home, Explore, Search, AI Finder, Compare, Saved, Domains, Profile, Theme toggle), centered `~470px` virtualized feed (`react-virtuoso`), and right rail with live **Trending Datasets** + **Suggested Domains**; mobile top bar, bottom tabs, safe-area padding, 16px inputs, pull-to-refresh, and persistent light/dark themes.
 - **14 Domain / Modality Stories**: Gradient-ring stories (`LLM & NLP`, `Computer Vision`, `Video & 3D`, `Audio & Speech`, `Tabular ML`, `Medical & Bio`, `Multimodal`, `Code`, `Robotics`, `Time Series`, `Finance`, `Climate & Geo`, `RL`, `Social & Policy`) with an auto-advancing Story Viewer and 1-tap feed filtering.
 - **Visual Dataset Cards**: Domain-themed specimen covers with live badges (`Rows / Size`, `Modality`, `License`, `Commercial OK`, `Live Preview`, `Downloads / Citations`) and 1-tap **AI Summary**, **Preview**, **Code**, **Cite**, **Like**, **Compare**, and **Save** actions.
 - **5 Feed Tabs**: `For You`, `Trending`, `Most Downloaded`, `Latest`, and `Following`.
@@ -60,8 +100,6 @@ All datasets are fetched live behind `/api/feed`, normalized into a unified sche
 - **Filters**: Repository, Domain, Modality (`Text`, `Image`, `Video`, `Audio`, `Tabular`, `Multimodal`, `Graph`), Task (`Classification`, `QA`, `Generation`, `Detection`, `Translation`, `Forecasting`, etc.), License (`Commercial-friendly`, `MIT`, `Apache-2.0`, `CC-BY`, `CC0`), Size bracket (`<10MB`, `10MB–1GB`, `1GB–100GB`, `100GB+`), Row range, Language, Has Live Preview, and Year range.
 
 ### AI Dataset Toolkit (Cards, `/assistant`, `/dataset/:id` & `/compare`)
-
-Backed by a configurable multi-provider LLM router (rotating `GROQ_API_KEY_1..N` / `GROQ_API_KEYS` pool, OpenAI-compatible `LLM_API_KEY`, and `GEMINI_API_KEY` fallback, with graceful metadata fallback when unconfigured):
 
 1. **AI Dataset Finder Chatbot (`/assistant` + global floating `AI Finder` drawer, `POST /api/discover`)**: Conversational multi-turn dataset discovery copilot that converts natural-language goals into targeted multi-query searches across all 9 live repositories, streams grounded Markdown comparisons via SSE, and renders clickable live dataset cards with 1-tap Preview, Code, Cite, Save, and batch Compare actions.
 2. **Live Data Preview & Schema Explorer (`Preview` tab)**: Real sample rows, column types, null counts, split selectors (`train / val / test`), cell value inspector, and downloadable file manifests.
@@ -88,60 +126,3 @@ Backed by a configurable multi-provider LLM router (rotating `GROQ_API_KEY_1..N`
 | **Backend (`server/`)**  | Node 20+, Express, TypeScript, Zod, `node-cache`, `express-rate-limit`, Helmet, CORS, Compression                                                              |
 | **Testing & Tooling**    | Vitest, Supertest, ESLint 9, Prettier, npm workspaces                                                                                                          |
 | **Deployment**           | Vercel (`vercel.json` + `api/index.ts`)                                                                                                                        |
-
----
-
-## Local Development
-
-```bash
-# 1. Install all workspace dependencies
-npm install
-
-# 2. Configure optional API keys (Groq / OpenAI-compatible / Gemini / OpenAlex / Kaggle)
-cp .env.example .env
-
-# 3. Start API server + Vite frontend concurrently
-npm run dev
-```
-
-### Scripts
-
-```bash
-npm run dev         # Run Express API + Vite dev server concurrently
-npm run format      # Format codebase with Prettier
-npm run typecheck   # Run tsc --noEmit across server and client
-npm run lint        # Run ESLint across the monorepo
-npm test            # Run Vitest unit & validation test suites
-npm run build       # Compile TypeScript server and production Vite client
-```
-
----
-
-## Environment Variables
-
-See [`.env.example`](.env.example) for the complete list. Key options:
-
-| Variable                                                                    | Description                                                                             |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `PORT`                                                                      | Local Express server port (default `3001`, e.g. `8787`)                                 |
-| `LLM_PROVIDER`                                                              | Preferred provider: `groq`, `openai`, or `gemini`                                       |
-| `LLM_MODEL`                                                                 | Model identifier (e.g. `openai/gpt-oss-120b`, `llama-3.3-70b-versatile`, `gpt-4o-mini`) |
-| `GROQ_API_KEY` / `GROQ_API_KEY_1..N` / `GROQ_API_KEYS`                      | Single or rotating pool of Groq API keys                                                |
-| `LLM_API_KEY` / `LLM_BASE_URL`                                              | OpenAI-compatible LLM endpoint credentials                                              |
-| `GEMINI_API_KEY` / `GEMINI_MODEL`                                           | Optional Gemini fallback provider                                                       |
-| `OPENALEX_API_KEY` / `OPENALEX_MAILTO`                                      | OpenAlex polite-pool / API key for higher limits                                        |
-| `DATAGOV_API_KEY`                                                           | Data.gov v4 API key (defaults to `DEMO_KEY`)                                            |
-| `HF_TOKEN`                                                                  | Optional Hugging Face token for higher Hub rate limits                                  |
-| `KAGGLE_USERNAME` / `KAGGLE_KEY`                                            | Optional Kaggle credentials (skipped cleanly if unset)                                  |
-| `CACHE_TTL_SECONDS` / `RATE_LIMIT_PER_MINUTE` / `LLM_RATE_LIMIT_PER_MINUTE` | Server cache TTL and rate-limit tuning                                                  |
-
----
-
-## Deployment on Vercel
-
-```bash
-vercel link
-vercel deploy --prod
-```
-
-Configure production environment variables via `vercel env add` or the Vercel Dashboard. All API routes (`/api/*`) and SEO endpoints (`/sitemap.xml`, `/feed.xml`, `/robots.txt`, `/llms.txt`, `/opensearch.xml`) route through `api/index.ts`, while the built React PWA serves from `client/dist`.
